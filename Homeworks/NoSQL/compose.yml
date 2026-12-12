@@ -43,14 +43,12 @@ services:
       - promocode-factory-receiving-from-partner-db
   
   #GivingToCustomer Db
-  promocode-factory-giving-to-customer-db:
-    image: "postgres:latest"
-    container_name: 'promocode-factory-giving-to-customer-db'
-    restart: always 
+  promocode-factory-giving-to-customer-mongo:
+    image: "mongo:7"
+    container_name: 'promocode-factory-giving-to-customer-mongo'
+    restart: always
     ports:
-      - 5435:5432
-    environment: 
-      - POSTGRES_PASSWORD=docker
+      - 27018:27017
   #GivingToCustomer Api
   promocode-factory-giving-to-customer-api:
     build: src/Pcf.GivingToCustomer/
@@ -59,6 +57,7 @@ services:
     ports:
       - "8093:8080"
     environment:
-      - "ConnectionStrings:PromocodeFactoryGivingToCustomerDb=Host=promocode-factory-giving-to-customer-db;Database=promocode_factory_giving_to_customer_db;Username=postgres;Password=docker"          
-    depends_on: 
-      - promocode-factory-giving-to-customer-db
+      - "MongoDb:ConnectionString=mongodb://promocode-factory-giving-to-customer-mongo:27017"
+      - "MongoDb:Database=promocode_factory_giving_to_customer"
+    depends_on:
+      - promocode-factory-giving-to-customer-mongo

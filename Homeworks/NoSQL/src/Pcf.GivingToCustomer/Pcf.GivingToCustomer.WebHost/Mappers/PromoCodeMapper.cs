@@ -12,7 +12,9 @@ using Pcf.GivingToCustomer.WebHost.Models;
         public static PromoCode MapFromModel(GivePromoCodeRequest request, Preference preference, IEnumerable<Customer> customers) {
 
             var promocode = new PromoCode();
-            promocode.Id = request.PromoCodeId;
+            promocode.Id = request.PromoCodeId == Guid.Empty
+                ? Guid.NewGuid()
+                : request.PromoCodeId;
             
             promocode.PartnerId = request.PartnerId;
             promocode.Code = request.PromoCode;
@@ -30,15 +32,34 @@ using Pcf.GivingToCustomer.WebHost.Models;
             {
                 promocode.Customers.Add(new PromoCodeCustomer()
                 {
-
+                    Id = Guid.NewGuid(),
                     CustomerId = item.Id,
-                    Customer = item,
-                    PromoCodeId = promocode.Id,
-                    PromoCode = promocode
+                    PromoCodeId = promocode.Id
                 });
             };
 
             return promocode;
+        }
+
+        public static PromoCodeCustomer MapCustomerLink(PromoCode promoCode, Guid customerId)
+        {
+            return new PromoCodeCustomer()
+            {
+                Id = Guid.NewGuid(),
+                CustomerId = customerId,
+                PromoCodeId = promoCode.Id,
+                PromoCode = new PromoCode()
+                {
+                    Id = promoCode.Id,
+                    Code = promoCode.Code,
+                    ServiceInfo = promoCode.ServiceInfo,
+                    BeginDate = promoCode.BeginDate,
+                    EndDate = promoCode.EndDate,
+                    PartnerId = promoCode.PartnerId,
+                    PreferenceId = promoCode.PreferenceId,
+                    Preference = promoCode.Preference
+                }
+            };
         }
     }
 }

@@ -16,6 +16,7 @@ namespace Pcf.GivingToCustomer.WebHost.Mappers
             {
                 customer = new Customer();
                 customer.Id = Guid.NewGuid();
+                customer.PromoCodes = new List<PromoCodeCustomer>();
             }
             
             customer.FirstName = model.FirstName;
