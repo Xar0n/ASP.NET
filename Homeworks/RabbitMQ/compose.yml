@@ -36,9 +36,13 @@ services:
     ports:
       - "8091:8080"
     environment:
-      - "ConnectionStrings:PromocodeFactoryAdministrationDb=Host=promocode-factory-administration-db;Database=promocode_factory_administration_db;Username=postgres;Password=docker"          
-    depends_on: 
+      - "ConnectionStrings:PromocodeFactoryAdministrationDb=Host=promocode-factory-administration-db;Database=promocode_factory_administration_db;Username=postgres;Password=docker"
+      - "RabbitMq:Host=rabbitmq"
+      - "RabbitMq:User=admin"
+      - "RabbitMq:Password=admin123"
+    depends_on:
       - promocode-factory-administration-db
+      - rabbitmq
 
 
   #ReceivingFromPartner Db
