@@ -91,9 +91,13 @@ services:
     ports:
       - "8093:8080"
     environment:
-      - "ConnectionStrings:PromocodeFactoryGivingToCustomerDb=Host=promocode-factory-giving-to-customer-db;Database=promocode_factory_giving_to_customer_db;Username=postgres;Password=docker"          
+      - "ConnectionStrings:PromocodeFactoryGivingToCustomerDb=Host=promocode-factory-giving-to-customer-db;Database=promocode_factory_giving_to_customer_db;Username=postgres;Password=docker"
+      - "RabbitMq:Host=rabbitmq"
+      - "RabbitMq:User=admin"
+      - "RabbitMq:Password=admin123"
     depends_on: 
       - promocode-factory-giving-to-customer-db
+      - rabbitmq
 
 
 volumes:
