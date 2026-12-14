@@ -67,14 +67,20 @@ namespace Pcf.GivingToCustomer.WebHost.Controllers
                 return BadRequest();
             }
 
-            //  Получаем клиентов с этим предпочтением:
-            var customers = await _customersRepository
+            var customers = (await _customersRepository
                 .GetWhere(d => d.Preferences.Any(x =>
-                    x.Preference.Id == preference.Id));
+                    x.PreferenceId == preference.Id))).ToList();
 
             PromoCode promoCode = PromoCodeMapper.MapFromModel(request, preference, customers);
 
             await _promoCodesRepository.AddAsync(promoCode);
+
+            foreach (var customer in customers)
+            {
+                customer.PromoCodes ??= new List<PromoCodeCustomer>();
+                customer.PromoCodes.Add(PromoCodeMapper.MapCustomerLink(promoCode, customer.Id));
+                await _customersRepository.UpdateAsync(customer);
+            }
 
             return CreatedAtAction(nameof(GetPromocodesAsync), new { }, null);
         }
