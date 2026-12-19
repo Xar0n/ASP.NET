@@ -9,6 +9,8 @@ using Pcf.Administration.DataAccess;
 using Pcf.Administration.DataAccess.Repositories;
 using Pcf.Administration.DataAccess.Data;
 using Pcf.Administration.Core.Abstractions.Repositories;
+using Pcf.Administration.Core.Services;
+using Pcf.Administration.WebHost.Messaging;
 using System;
 
 namespace Pcf.Administration.WebHost
@@ -29,7 +31,13 @@ namespace Pcf.Administration.WebHost
             services.AddControllers().AddMvcOptions(x =>
                 x.SuppressAsyncSuffixInActionNames = false);
             services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+            services.AddScoped<EmployeeService>();
             services.AddScoped<IDbInitializer, EfDbInitializer>();
+
+            var rabbitMq = new RabbitMqSettings();
+            Configuration.GetSection("RabbitMq").Bind(rabbitMq);
+            services.AddSingleton(rabbitMq);
+            services.AddHostedService<PromoCodeReceivedConsumer>();
             services.AddDbContext<DataContext>(x =>
             {
                 //x.UseSqlite("Filename=PromocodeFactoryAdministrationDb.sqlite");

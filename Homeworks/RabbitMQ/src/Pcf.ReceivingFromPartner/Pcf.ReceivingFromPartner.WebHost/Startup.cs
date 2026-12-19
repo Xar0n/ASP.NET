@@ -11,7 +11,9 @@ using Pcf.ReceivingFromPartner.Core.Abstractions.Gateways;
 using Pcf.ReceivingFromPartner.DataAccess;
 using Pcf.ReceivingFromPartner.DataAccess.Repositories;
 using Pcf.ReceivingFromPartner.DataAccess.Data;
+using Pcf.ReceivingFromPartner.Core.Abstractions.Messaging;
 using Pcf.ReceivingFromPartner.Integration;
+using Pcf.ReceivingFromPartner.Integration.Messaging;
 
 namespace Pcf.ReceivingFromPartner.WebHost
 {
@@ -34,15 +36,9 @@ namespace Pcf.ReceivingFromPartner.WebHost
             services.AddScoped<INotificationGateway, NotificationGateway>();
             services.AddScoped<IDbInitializer, EfDbInitializer>();
 
-            services.AddHttpClient<IGivingPromoCodeToCustomerGateway, GivingPromoCodeToCustomerGateway>(c =>
-            {
-                c.BaseAddress = new Uri(Configuration["IntegrationSettings:GivingToCustomerApiUrl"]);
-            });
-
-            services.AddHttpClient<IAdministrationGateway, AdministrationGateway>(c =>
-            {
-                c.BaseAddress = new Uri(Configuration["IntegrationSettings:AdministrationApiUrl"]);
-            });
+            var rabbitMq = new RabbitMqSettings();
+            Configuration.GetSection("RabbitMq").Bind(rabbitMq);
+            services.AddSingleton<IPromoCodeReceivedPublisher>(_ => new PromoCodeReceivedPublisher(rabbitMq));
 
             services.AddDbContext<DataContext>(x =>
             {
