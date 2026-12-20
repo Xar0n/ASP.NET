@@ -12,6 +12,8 @@ using Pcf.ReceivingFromPartner.DataAccess;
 using Pcf.ReceivingFromPartner.DataAccess.Repositories;
 using Pcf.ReceivingFromPartner.DataAccess.Data;
 using Pcf.ReceivingFromPartner.Integration;
+using System.Net;
+using System.Net.Http;
 
 namespace Pcf.ReceivingFromPartner.WebHost
 {
@@ -33,16 +35,20 @@ namespace Pcf.ReceivingFromPartner.WebHost
             services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
             services.AddScoped<INotificationGateway, NotificationGateway>();
             services.AddScoped<IDbInitializer, EfDbInitializer>();
-
-            services.AddHttpClient<IGivingPromoCodeToCustomerGateway, GivingPromoCodeToCustomerGateway>(c =>
-            {
-                c.BaseAddress = new Uri(Configuration["IntegrationSettings:GivingToCustomerApiUrl"]);
-            });
+            services.AddScoped<IGivingPromoCodeToCustomerGateway, GivingPromoCodeToCustomerGrpcGateway>();
 
             services.AddHttpClient<IAdministrationGateway, AdministrationGateway>(c =>
             {
                 c.BaseAddress = new Uri(Configuration["IntegrationSettings:AdministrationApiUrl"]);
             });
+
+            services.AddGrpcClient<Pcf.Contracts.GivingToCustomer.PromocodeDistribution
+                .PromocodeDistributionClient>(o =>
+                {
+                    o.Address = new Uri(Configuration["IntegrationSettings:GivingToCustomerApiUrl"]);
+                    
+                });
+
 
             services.AddDbContext<DataContext>(x =>
             {
